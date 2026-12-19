@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist industrial Volcano cone silhouette in crisp white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,74 L46,36 L62,36 L72,74 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M43,66 L65,66 L63,58 L45,58 Z" />
+    <path
+        android:fillColor="#FF6600"
+        android:pathData="M48,60 L60,60 L60,64 L48,64 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M49,28 C49,24 59,24 59,28 L57,34 L51,34 Z" />
+</vector>
