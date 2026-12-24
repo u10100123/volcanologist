@@ -575,8 +575,15 @@ private fun TelemetryCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            val modeLabel = if (executionState.runMode == com.volcanologist.app.engine.RunMode.CALIBRATION_FIRST_BAG) {
+                                "【手動校正】"
+                            } else if (executionState.isScaled) {
+                                "【自動縮放 ${RecipeExecutionEngine.formatSec(executionState.totalPlannedPumpSec)}s】"
+                            } else {
+                                "【自動執行】"
+                            }
                             Text(
-                                text = executionState.recipeName,
+                                text = "$modeLabel${executionState.recipeName}",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = CharcoalText,
                                 maxLines = 1,
@@ -837,15 +844,17 @@ private fun OfficialRecipeCard(
                     Text("自動執行")
                 }
 
-                OutlinedButton(
-                    onClick = onFirstBagCalibrate,
-                    enabled = !isBusy,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, SbOrange),
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
-                    Text("第一袋校正", color = SbOrange, fontSize = 13.sp)
+                if (selectedBag?.isCalibrated != true) {
+                    OutlinedButton(
+                        onClick = onFirstBagCalibrate,
+                        enabled = !isBusy,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, SbOrange),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                    ) {
+                        Text("第一袋校正", color = SbOrange, fontSize = 13.sp)
+                    }
                 }
 
                 TextButton(

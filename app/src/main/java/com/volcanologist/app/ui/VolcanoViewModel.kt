@@ -88,12 +88,6 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
             runtime.executionEngine.events.collect { event ->
                 when (event) {
                     is ExecutionEvent.CalibrationRecorded -> {
-                        val current = persistedState.value
-                        repository.updateBagCalibration(
-                            current = current,
-                            bagId = event.bagId,
-                            calibratedPumpSec = event.measuredPumpSec,
-                        )
                         vibrateFeedback(longPattern = false)
                         _snackbarMessages.tryEmit(
                             "已更新「${event.bagName}」容量基準：${RecipeExecutionEngine.formatSec(event.measuredPumpSec)} 秒，後續將自動套用"

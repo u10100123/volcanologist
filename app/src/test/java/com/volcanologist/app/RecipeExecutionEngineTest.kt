@@ -43,6 +43,7 @@ private class FakeVolcanoClient(
 
     var emergencyStopCalls = 0
         private set
+    var failNextPumpOff = false
 
     fun setCurrentTemp(tempC: Double) {
         _state.update { it.copy(currentTempC = tempC) }
@@ -65,6 +66,10 @@ private class FakeVolcanoClient(
         return true
     }
     override suspend fun setPump(on: Boolean): Boolean {
+        if (!on && failNextPumpOff) {
+            failNextPumpOff = false
+            return false
+        }
         _state.update { it.copy(pumpOn = on) }
         return true
     }
@@ -147,5 +152,47 @@ class RecipeExecutionEngineTest {
         assertEquals(12.5, recorded.measuredPumpSec, 0.2)
 
         collectorJob.cancel()
+    }
+
+    @Test
+    fun `auto scaled preset stops pump reliably even if initial pump-off write fails`() = runTest {
+        val fakeClient = FakeVolcanoClient(initialTempC = 190.0)
+        val engine = RecipeExecutionEngine(
+            scope = backgroundScope,
+            clientProvider = { fakeClient },
+            tickIntervalMs = 100L,
+            clockMs = { testScheduler.currentTime },
+        )
+
+        val calibratedBag = BagProfile(
+            id = "bag_large",
+            name = "大袋",
+            calibratedPumpSec = 10.0,
+        )
+        val preset = Recipe(
+            id = "preset_test",
+            name = "Flow Two",
+            blocks = listOf(
+                RecipeBlock(type = BlockType.TEMPERATURE, value = 180),
+                RecipeBlock(type = BlockType.PUMP, value = 30),
+            ),
+        )
+
+        engine.startAutoRecipe(preset, calibratedBag, applyScaling = true)
+        runCurrent()
+
+        assertEquals(ExecutionPhase.PUMPING, engine.state.value.phase)
+        assertTrue(fakeClient.state.value.pumpOn)
+
+        // Simulate transient GATT_BUSY failure on the normal setPump(false) call
+        fakeClient.failNextPumpOff = true
+
+        // Advance past the 10.0s scaled pump duration
+        advanceTimeBy(10_200L)
+        runCurrent()
+
+        assertEquals(ExecutionPhase.COMPLETED, engine.state.value.phase)
+        assertFalse("Pump MUST be off after preset completes", fakeClient.state.value.pumpOn)
+        assertTrue("Fallback emergencyStopPump should have been invoked", fakeClient.emergencyStopCalls >= 1)
     }
 }

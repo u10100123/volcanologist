@@ -278,7 +278,7 @@ class RecipeExecutionEngine(
                 }
 
                 // Safety shutdown of pump upon sequence completion
-                client.setPump(false)
+                stopPumpReliably(client)
                 if (turnOffHeaterAfterFinish) {
                     client.setHeater(false)
                 }
@@ -299,9 +299,11 @@ class RecipeExecutionEngine(
                     )
                 )
             } finally {
-                // Guarantee pump is never left running if coroutine is cancelled unexpectedly
-                if (!isActive) {
-                    // stopBagFull already issues emergencyStopPump
+                // Guarantee pump is never left running if coroutine exits or is cancelled
+                if (client.state.value.pumpOn) {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                        stopPumpReliably(client)
+                    }
                 }
             }
         }
@@ -438,7 +440,14 @@ class RecipeExecutionEngine(
             }
         }
 
-        client.setPump(false)
+        stopPumpReliably(client)
+    }
+
+    private suspend fun stopPumpReliably(client: VolcanoClient) {
+        val stopped = client.setPump(false)
+        if (!stopped || client.state.value.pumpOn) {
+            client.emergencyStopPump()
+        }
     }
 
     private suspend fun ensureConnectedOrWait(client: VolcanoClient) {

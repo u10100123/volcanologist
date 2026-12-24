@@ -405,6 +405,11 @@ class AndroidVolcanoBleClient(
                     VolcanoBleConstants.SERVICE_CONTROL_UUID,
                     VolcanoBleConstants.CHAR_CURRENT_TEMP_UUID,
                 )
+                readCharacteristic(
+                    gatt,
+                    VolcanoBleConstants.SERVICE_STATUS_UUID,
+                    VolcanoBleConstants.CHAR_PRJ1V_STATUS_UUID,
+                )
             }
         }
     }
@@ -475,12 +480,35 @@ class AndroidVolcanoBleClient(
     override suspend fun setPump(on: Boolean): Boolean {
         val gatt = bluetoothGatt ?: return false
         val charUuid = if (on) VolcanoBleConstants.CHAR_PUMP_ON_UUID else VolcanoBleConstants.CHAR_PUMP_OFF_UUID
-        val ok = writeCharacteristic(
-            gatt,
-            VolcanoBleConstants.SERVICE_CONTROL_UUID,
-            charUuid,
-            VolcanoBleConstants.encodeToggleCommand(on),
-        )
+        val maxAttempts = if (on) 2 else 4
+        var ok = false
+        for (attempt in 1..maxAttempts) {
+            ok = writeCharacteristic(
+                gatt,
+                VolcanoBleConstants.SERVICE_CONTROL_UUID,
+                charUuid,
+                VolcanoBleConstants.encodeToggleCommand(on),
+            )
+            if (ok) {
+                if (!on) {
+                    // Confirm hardware PRJ1V register actually turned pump off
+                    delay(80L)
+                    readCharacteristic(
+                        gatt,
+                        VolcanoBleConstants.SERVICE_STATUS_UUID,
+                        VolcanoBleConstants.CHAR_PRJ1V_STATUS_UUID,
+                    )
+                    if (!_state.value.pumpOn) break
+                    Log.w(tag, "Pump still reported ON after stop attempt #$attempt, retrying…")
+                    ok = false
+                } else {
+                    break
+                }
+            }
+            if (attempt < maxAttempts) {
+                delay(150L)
+            }
+        }
         if (ok) {
             _state.update { it.copy(pumpOn = on) }
         }
@@ -489,16 +517,30 @@ class AndroidVolcanoBleClient(
 
     override suspend fun emergencyStopPump(): Boolean {
         val gatt = bluetoothGatt ?: return false
-        // Cancel any in-flight non-critical GATT operation so pump-OFF goes out immediately
-        pendingOperation?.complete(false)
-        val ok = writeCharacteristic(
-            gatt,
-            VolcanoBleConstants.SERVICE_CONTROL_UUID,
-            VolcanoBleConstants.CHAR_PUMP_OFF_UUID,
-            VolcanoBleConstants.encodeToggleCommand(false),
-        )
-        _state.update { it.copy(pumpOn = false) }
-        return ok
+        var anyOk = false
+        for (attempt in 1..4) {
+            val ok = writeCharacteristic(
+                gatt,
+                VolcanoBleConstants.SERVICE_CONTROL_UUID,
+                VolcanoBleConstants.CHAR_PUMP_OFF_UUID,
+                VolcanoBleConstants.encodeToggleCommand(false),
+            )
+            if (ok) {
+                anyOk = true
+                delay(80L)
+                readCharacteristic(
+                    gatt,
+                    VolcanoBleConstants.SERVICE_STATUS_UUID,
+                    VolcanoBleConstants.CHAR_PRJ1V_STATUS_UUID,
+                )
+                if (!_state.value.pumpOn) break
+            }
+            if (attempt < 4) delay(120L)
+        }
+        if (anyOk) {
+            _state.update { it.copy(pumpOn = false) }
+        }
+        return anyOk
     }
 
     override suspend fun refreshStatus() {
@@ -538,18 +580,25 @@ class AndroidVolcanoBleClient(
         val characteristic = gatt.getService(serviceUuid)?.getCharacteristic(charUuid) ?: return false
         val deferred = CompletableDeferred<Boolean>()
         pendingOperation = deferred
+        val writeType = if (
+            (characteristic.properties and BluetoothGattCharacteristic.PROPERTY_WRITE) != 0
+        ) {
+            BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+        } else {
+            BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        }
         val initiated = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 gatt.writeCharacteristic(
                     characteristic,
                     value,
-                    BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT,
+                    writeType,
                 ) == BluetoothGatt.GATT_SUCCESS
             } else {
                 @Suppress("DEPRECATION")
                 characteristic.value = value
                 @Suppress("DEPRECATION")
-                characteristic.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                characteristic.writeType = writeType
                 @Suppress("DEPRECATION")
                 gatt.writeCharacteristic(characteristic)
             }
