@@ -52,3 +52,8 @@ proguard/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# ESP32-S3 Voice Bridge (PlatformIO build & secrets — never commit!)
+esp32s3-voice-bridge/.pio/
+esp32s3-voice-bridge/include/secrets.h
+
