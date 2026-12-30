@@ -130,8 +130,6 @@ static void setupSinricPro() {
         Serial.println("[Voice] Disconnected from SinricPro Cloud (reconnecting...)");
     });
 
-    // IMPORTANT: restoreDeviceStates(false) so a power outage NEVER resumes blowing the Volcano!
-    SinricPro.restoreDeviceStates(false);
     SinricPro.begin(appKey.c_str(), appSecret.c_str());
     sinricEnabled = true;
 }
