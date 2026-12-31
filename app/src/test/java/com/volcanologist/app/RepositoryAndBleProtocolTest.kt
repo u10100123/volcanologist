@@ -29,13 +29,13 @@ class RepositoryAndBleProtocolTest {
         assertTrue(names.contains("Flow Two"))
         assertTrue(names.contains("Flow Three"))
         assertTrue(initial.recipes.filter { it.isOfficial }.size >= 3)
-        assertEquals(listOf("小袋", "大袋"), initial.bags.map { it.name })
+        assertEquals(listOf("Small Bag", "Large Bag"), initial.bags.map { it.name })
 
         // Save 3 custom recipes into Favorite Slots 1, 2, 3
         var state = initial
         for (slot in 1..3) {
             val custom = Recipe(
-                name = "我的最愛 $slot",
+                name = "My Favorite $slot",
                 blocks = listOf(
                     RecipeBlock(type = BlockType.TEMPERATURE, value = 175 + slot * 5),
                     RecipeBlock(type = BlockType.PUMP, value = 10 + slot * 5),
@@ -47,18 +47,18 @@ class RepositoryAndBleProtocolTest {
         val persisted = repo.appState.first()
         val favMap = persisted.recipes.filter { it.favoriteSlot != null }.associateBy { it.favoriteSlot!! }
         assertEquals(3, favMap.size)
-        assertEquals("我的最愛 1", favMap[1]?.name)
-        assertEquals("我的最愛 2", favMap[2]?.name)
-        assertEquals("我的最愛 3", favMap[3]?.name)
+        assertEquals("My Favorite 1", favMap[1]?.name)
+        assertEquals("My Favorite 2", favMap[2]?.name)
+        assertEquals("My Favorite 3", favMap[3]?.name)
 
         // Overwrite Slot 2 with a copied Official Flow One -> official Flow One remains untouched
         val flowOne = persisted.recipes.first { it.id == OfficialRecipes.FLOW_ONE_ID }
-        val updated = repo.saveRecipe(persisted, flowOne.copy(name = "Flow One 改"), favoriteSlot = 2)
+        val updated = repo.saveRecipe(persisted, flowOne.copy(name = "Flow One Custom"), favoriteSlot = 2)
         val reloaded = repo.appState.first()
 
         val slot2Recipes = reloaded.recipes.filter { it.favoriteSlot == 2 }
         assertEquals(1, slot2Recipes.size)
-        assertEquals("Flow One 改", slot2Recipes.single().name)
+        assertEquals("Flow One Custom", slot2Recipes.single().name)
         assertFalse(slot2Recipes.single().isOfficial)
 
         // Official Flow One still intact

@@ -263,7 +263,7 @@ private fun VolcanologistRootApp(
 
     pendingUncalibratedRecipe?.let { recipe ->
         UncalibratedBagDialog(
-            bagName = selectedBag?.name ?: "目前袋子",
+            bagName = selectedBag?.name ?: "Current Bag",
             recipeName = recipe.name,
             onRunFirstBagCalibration = viewModel::runPendingRecipeAsFirstBagCalibration,
             onRunRawSeconds = viewModel::runPendingRecipeWithRawSeconds,

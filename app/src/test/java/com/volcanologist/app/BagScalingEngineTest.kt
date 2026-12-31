@@ -20,7 +20,7 @@ class BagScalingEngineTest {
         // Flow Two raw: 180C, WAIT 5s, PUMP 8s, 190C, PUMP 10s, 200C, PUMP 12s (raw pump = 30s)
         val smallBag = BagProfile(
             id = "small",
-            name = "小袋",
+            name = "Small Bag",
             calibratedPumpSec = 24.0,
             capacityFactorPercent = 100,
         )
@@ -54,7 +54,7 @@ class BagScalingEngineTest {
     fun `proportional scaling for 45s large bag with odd ratios keeps sum within 0_1s`() {
         val recipe = Recipe(
             id = "odd_ratios",
-            name = "三段非整除測試",
+            name = "Odd 3-Stage Ratios",
             blocks = listOf(
                 RecipeBlock(type = BlockType.TEMPERATURE, value = 175),
                 RecipeBlock(type = BlockType.WAIT, value = 7),
@@ -68,7 +68,7 @@ class BagScalingEngineTest {
         )
         val largeBag = BagProfile(
             id = "large",
-            name = "大袋",
+            name = "Large Bag",
             calibratedPumpSec = 45.0,
             capacityFactorPercent = 100,
         )
@@ -91,7 +91,7 @@ class BagScalingEngineTest {
         val flowOne = OfficialRecipes.defaultRecipes().first { it.id == OfficialRecipes.FLOW_ONE_ID }
         val bag = BagProfile(
             id = "large",
-            name = "大袋",
+            name = "Large Bag",
             calibratedPumpSec = 45.0,
             capacityFactorPercent = 90, // 45.0 * 0.9 = 40.5s
         )

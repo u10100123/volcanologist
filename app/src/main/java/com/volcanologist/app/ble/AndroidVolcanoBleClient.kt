@@ -91,7 +91,7 @@ class AndroidVolcanoBleClient(
             _state.update {
                 it.copy(
                     connectionStatus = ConnectionStatus.DISCONNECTED,
-                    lastError = "藍牙掃描失敗（錯誤碼 $errorCode），請確認已開啟藍牙與定位服務",
+                    lastError = "Bluetooth scan failed (code $errorCode). Check Bluetooth and Location services.",
                 )
             }
         }
@@ -110,12 +110,12 @@ class AndroidVolcanoBleClient(
     override fun startScan() {
         val adapter = bluetoothAdapter
         if (adapter == null || !adapter.isEnabled) {
-            _state.update { it.copy(lastError = "請先開啟手機藍牙功能") }
+            _state.update { it.copy(lastError = "Please turn on Bluetooth first") }
             return
         }
         val scanner = adapter.bluetoothLeScanner
         if (scanner == null) {
-            _state.update { it.copy(lastError = "無法取得 BLE 掃描器") }
+            _state.update { it.copy(lastError = "BLE scanner unavailable on this device") }
             return
         }
 
@@ -139,7 +139,7 @@ class AndroidVolcanoBleClient(
             _state.update {
                 it.copy(
                     connectionStatus = ConnectionStatus.DISCONNECTED,
-                    lastError = "啟動藍牙掃描失敗：${e.message}",
+                    lastError = "Failed to start Bluetooth scan: ${e.message}",
                 )
             }
         }
@@ -164,13 +164,13 @@ class AndroidVolcanoBleClient(
 
         val adapter = bluetoothAdapter
         if (adapter == null || !adapter.isEnabled) {
-            _state.update { it.copy(lastError = "請先開啟手機藍牙功能") }
+            _state.update { it.copy(lastError = "Please turn on Bluetooth first") }
             return
         }
 
         val device = runCatching { adapter.getRemoteDevice(address) }.getOrNull()
         if (device == null) {
-            _state.update { it.copy(lastError = "無效的藍牙裝置位址：$address") }
+            _state.update { it.copy(lastError = "Invalid Bluetooth device address: $address") }
             return
         }
 
@@ -248,7 +248,7 @@ class AndroidVolcanoBleClient(
                         _state.update {
                             it.copy(
                                 connectionStatus = ConnectionStatus.RECONNECTING,
-                                lastError = "與 Volcano Hybrid 的藍牙連線中斷，正在嘗試自動重連…",
+                                lastError = "Lost BLE connection to Volcano Hybrid — attempting auto-reconnect…",
                             )
                         }
                         scheduleAutoReconnect()
@@ -260,7 +260,7 @@ class AndroidVolcanoBleClient(
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 Log.e(tag, "Service discovery failed: $status")
-                _state.update { it.copy(lastError = "GATT 服務探索失敗（碼 $status）") }
+                _state.update { it.copy(lastError = "GATT service discovery failed (code $status)") }
                 return
             }
 

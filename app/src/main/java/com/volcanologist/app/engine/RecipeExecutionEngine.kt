@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.math.max
 
 enum class ExecutionPhase {
@@ -59,7 +60,7 @@ data class ExecutionState(
     val accumulatedPumpSec: Double = 0.0,
     val totalPlannedPumpSec: Double = 0.0,
     val isScaled: Boolean = false,
-    val statusMessage: String = "待命中",
+    val statusMessage: String = "Standby",
     val pendingCalibrationPrompt: PendingCalibrationPrompt? = null,
 ) {
     val isRunning: Boolean
@@ -134,7 +135,7 @@ class RecipeExecutionEngine(
     /**
      * Starts First-Bag manual calibration using either a chosen Recipe or a single-temperature blow.
      * In calibration mode, if the recipe reaches its final pump block (or finishes all blocks),
-     * the pump keeps running until the user taps "滿袋停止" so they can visually confirm a full bag.
+     * the pump keeps running until the user taps "STOP (BAG FULL)" so they can visually confirm a full bag.
      */
     fun startFirstBagCalibration(
         recipe: Recipe,
@@ -157,7 +158,7 @@ class RecipeExecutionEngine(
     ) {
         val singleTempRecipe = Recipe(
             id = "calibration_single_temp",
-            name = "單溫直吹校正 (${tempC}°C)",
+            name = "Single-Temp Calibration (${tempC}°C)",
             blocks = listOf(
                 RecipeBlock(type = BlockType.TEMPERATURE, value = tempC),
                 RecipeBlock(type = BlockType.PUMP, value = 90),
@@ -167,7 +168,7 @@ class RecipeExecutionEngine(
     }
 
     /**
-     * Called when user taps the large "滿袋停止" button.
+     * Called when user taps the large "STOP (BAG FULL)" button.
      * Zero-latency pump shutdown -> finalize accumulated PUMPING seconds ->
      * auto-save if in CALIBRATION_FIRST_BAG mode, or show benchmark update prompt if in AUTO_SCALED mode.
      */
@@ -187,7 +188,7 @@ class RecipeExecutionEngine(
                 it.copy(
                     phase = ExecutionPhase.STOPPED,
                     accumulatedPumpSec = measuredSec,
-                    statusMessage = "已更新「${snapshot.bagName}」容量基準：${formatSec(measuredSec)} 秒，後續將自動套用",
+                    statusMessage = "Updated \"${snapshot.bagName}\" benchmark: ${formatSec(measuredSec)}s (auto-applied to future runs)",
                     pendingCalibrationPrompt = null,
                 )
             }
@@ -203,7 +204,7 @@ class RecipeExecutionEngine(
                 it.copy(
                     phase = ExecutionPhase.STOPPED,
                     accumulatedPumpSec = measuredSec,
-                    statusMessage = "已手動停止（累計打氣 ${formatSec(measuredSec)} 秒）",
+                    statusMessage = "Stopped manually (pumped ${formatSec(measuredSec)}s)",
                     pendingCalibrationPrompt = PendingCalibrationPrompt(
                         bagId = snapshot.bagId,
                         bagName = snapshot.bagName,
@@ -215,7 +216,7 @@ class RecipeExecutionEngine(
             _state.update {
                 it.copy(
                     phase = ExecutionPhase.STOPPED,
-                    statusMessage = "已停止打氣",
+                    statusMessage = "Pump stopped",
                     pendingCalibrationPrompt = null,
                 )
             }
@@ -252,7 +253,7 @@ class RecipeExecutionEngine(
             accumulatedPumpSec = 0.0,
             totalPlannedPumpSec = plan.totalEffectivePumpSec,
             isScaled = plan.isScaled,
-            statusMessage = "準備執行 ${plan.recipe.name}…",
+            statusMessage = "Starting ${plan.recipe.name}…",
         )
 
         runJob = scope.launch {
@@ -289,7 +290,7 @@ class RecipeExecutionEngine(
                         phase = ExecutionPhase.COMPLETED,
                         currentStepRemainingSec = 0.0,
                         accumulatedPumpSec = totalPump,
-                        statusMessage = "滿袋完成！累計打氣 ${formatSec(totalPump)} 秒",
+                        statusMessage = "Bag full! Total pump time ${formatSec(totalPump)}s",
                     )
                 }
                 _events.tryEmit(
@@ -326,7 +327,7 @@ class RecipeExecutionEngine(
                 targetTempC = targetC,
                 currentStepRemainingSec = 0.0,
                 currentStepTotalSec = 0.0,
-                statusMessage = "升溫中：目標 ${targetC}°C（等待達溫後繼續）",
+                statusMessage = "Heating to ${targetC}°C (waiting to reach target…)",
             )
         }
 
@@ -354,7 +355,7 @@ class RecipeExecutionEngine(
                 currentStepIndex = stepIndex,
                 currentStepRemainingSec = durationSec,
                 currentStepTotalSec = durationSec,
-                statusMessage = "等待預熱中：剩餘 ${formatSec(durationSec)} 秒",
+                statusMessage = "Preheating soak: ${formatSec(durationSec)}s left",
             )
         }
 
@@ -371,7 +372,7 @@ class RecipeExecutionEngine(
             _state.update {
                 it.copy(
                     currentStepRemainingSec = remSec,
-                    statusMessage = "等待預熱中：剩餘 ${formatSec(remSec)} 秒",
+                    statusMessage = "Preheating soak: ${formatSec(remSec)}s left",
                 )
             }
         }
@@ -393,9 +394,9 @@ class RecipeExecutionEngine(
                 currentStepRemainingSec = if (openEndedUntilManualStop) 0.0 else durationSec,
                 currentStepTotalSec = if (openEndedUntilManualStop) 0.0 else durationSec,
                 statusMessage = if (openEndedUntilManualStop) {
-                    "第一袋校正打氣中：目視滿袋請按「滿袋停止」"
+                    "Calibrating first bag: tap \"STOP (BAG FULL)\" when full"
                 } else {
-                    "吹氣充袋中：剩餘 ${formatSec(durationSec)} 秒"
+                    "Filling bag: ${formatSec(durationSec)}s left"
                 },
             )
         }
@@ -423,7 +424,7 @@ class RecipeExecutionEngine(
                     it.copy(
                         phase = ExecutionPhase.PUMPING,
                         accumulatedPumpSec = newAccumulated,
-                        statusMessage = "第一袋校正打氣中：已累計 ${formatSec(newAccumulated)} 秒（滿袋請按停）",
+                        statusMessage = "Calibrating first bag: ${formatSec(newAccumulated)}s elapsed (tap STOP when full)",
                     )
                 }
             } else {
@@ -434,7 +435,7 @@ class RecipeExecutionEngine(
                         phase = ExecutionPhase.PUMPING,
                         accumulatedPumpSec = newAccumulated,
                         currentStepRemainingSec = remSec,
-                        statusMessage = "吹氣充袋中：剩餘 ${formatSec(remSec)} 秒",
+                        statusMessage = "Filling bag: ${formatSec(remSec)}s left",
                     )
                 }
             }
@@ -457,10 +458,10 @@ class RecipeExecutionEngine(
         _state.update {
             it.copy(
                 phase = ExecutionPhase.DISCONNECTED_ALERT,
-                statusMessage = "藍牙連線中斷！正在嘗試自動重連並同步狀態…",
+                statusMessage = "BLE disconnected! Attempting auto-reconnect and state sync…",
             )
         }
-        _events.tryEmit(ExecutionEvent.DisconnectedMidRun("藍牙連線中斷，請確認 Volcano Hybrid 電源並靠近裝置"))
+        _events.tryEmit(ExecutionEvent.DisconnectedMidRun("BLE connection lost — verify Volcano Hybrid power and move closer"))
 
         while (!client.state.value.isConnected) {
             if (client.state.value.connectionStatus == ConnectionStatus.DISCONNECTED) {
@@ -476,12 +477,12 @@ class RecipeExecutionEngine(
         _state.update {
             it.copy(
                 phase = if (previousPhase == ExecutionPhase.DISCONNECTED_ALERT) ExecutionPhase.HEATING else previousPhase,
-                statusMessage = "藍牙已重新連線，繼續執行…",
+                statusMessage = "BLE reconnected — resuming recipe…",
             )
         }
     }
 
     companion object {
-        fun formatSec(sec: Double): String = String.format("%.1f", sec)
+        fun formatSec(sec: Double): String = String.format(Locale.US, "%.1f", sec)
     }
 }

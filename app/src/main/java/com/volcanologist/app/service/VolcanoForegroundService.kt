@@ -21,6 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * Foreground Service (connectedDevice) that prevents Samsung One UI from killing BLE
@@ -44,7 +45,7 @@ class VolcanoForegroundService : Service() {
             ACTION_STOP_BAG_FULL -> {
                 runtime.executionEngine.stopBagFull()
                 updateNotification(
-                    title = "Volcano 控溫儀 — 已停止打氣",
+                    title = "Volcanologist — Pump Stopped",
                     text = runtime.executionEngine.state.value.statusMessage,
                     showStopAction = false,
                 )
@@ -59,8 +60,8 @@ class VolcanoForegroundService : Service() {
         }
 
         val initialNotification = buildNotification(
-            title = "Volcano 控溫儀連線保護中",
-            text = "背景維持藍牙與 Recipe 流程計時",
+            title = "Volcanologist BLE Active",
+            text = "Keeping Bluetooth & recipe timer alive in background",
             showStopAction = runtime.executionEngine.state.value.isRunning,
         )
 
@@ -84,20 +85,20 @@ class VolcanoForegroundService : Service() {
                 runtime.deviceState,
                 runtime.executionEngine.state,
             ) { dev, exec -> dev to exec }.collect { (dev, exec) ->
-                val tempStr = String.format("%.1f°C / %d°C", dev.currentTempC, dev.targetTempC)
+                val tempStr = String.format(Locale.US, "%.1f°C / %d°C", dev.currentTempC, dev.targetTempC)
                 val title = when (exec.phase) {
-                    ExecutionPhase.HEATING -> "升溫中 · $tempStr"
-                    ExecutionPhase.WAITING -> "等待中 · 剩餘 ${RecipeExecutionEngine.formatSec(exec.currentStepRemainingSec)}s"
-                    ExecutionPhase.PUMPING -> "充袋打氣中 · 累計 ${RecipeExecutionEngine.formatSec(exec.accumulatedPumpSec)}s"
-                    ExecutionPhase.DISCONNECTED_ALERT -> "⚠️ 藍牙斷線警示！"
-                    ExecutionPhase.COMPLETED -> "滿袋完成 · ${exec.recipeName}"
-                    ExecutionPhase.STOPPED -> "已停止 · $tempStr"
-                    ExecutionPhase.IDLE -> "Volcano 已連線 · $tempStr"
+                    ExecutionPhase.HEATING -> "Heating · $tempStr"
+                    ExecutionPhase.WAITING -> "Soaking · ${RecipeExecutionEngine.formatSec(exec.currentStepRemainingSec)}s left"
+                    ExecutionPhase.PUMPING -> "Filling Bag · ${RecipeExecutionEngine.formatSec(exec.accumulatedPumpSec)}s pumped"
+                    ExecutionPhase.DISCONNECTED_ALERT -> "⚠️ BLE Disconnected!"
+                    ExecutionPhase.COMPLETED -> "Bag Complete · ${exec.recipeName}"
+                    ExecutionPhase.STOPPED -> "Stopped · $tempStr"
+                    ExecutionPhase.IDLE -> "Volcano Connected · $tempStr"
                 }
                 val text = if (exec.isRunning || exec.phase == ExecutionPhase.COMPLETED || exec.phase == ExecutionPhase.STOPPED) {
                     exec.statusMessage
                 } else {
-                    "點擊回到控制面板"
+                    "Tap to return to dashboard"
                 }
                 updateNotification(
                     title = title,
@@ -150,7 +151,7 @@ class VolcanoForegroundService : Service() {
             )
             builder.addAction(
                 android.R.drawable.ic_media_pause,
-                "滿袋停止",
+                "Stop (Bag Full)",
                 stopPendingIntent,
             )
         }
@@ -161,10 +162,10 @@ class VolcanoForegroundService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Volcano 藍牙與流程控制",
+            "Volcano BLE & Recipe Control",
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "維持 Volcano Hybrid 藍牙連線並顯示即時升溫與充袋進度"
+            description = "Maintains Volcano Hybrid BLE connection and displays live heating & bag-fill progress"
         }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(channel)

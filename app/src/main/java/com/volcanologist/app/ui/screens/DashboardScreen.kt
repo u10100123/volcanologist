@@ -81,6 +81,7 @@ import com.volcanologist.app.ui.theme.SbOrangeTint
 import com.volcanologist.app.ui.theme.SuccessGreen
 import com.volcanologist.app.ui.theme.SuccessGreenBg
 import com.volcanologist.app.ui.theme.TabularNumberStyle
+import java.util.Locale
 
 @Composable
 fun DashboardScreen(
@@ -161,7 +162,7 @@ fun DashboardScreen(
             }
         }
 
-        // 4. Giant "滿袋停止" Emergency / Calibration Stop Button when active
+        // 4. Giant "STOP (BAG FULL)" Emergency / Calibration Stop Button when active
         item {
             AnimatedVisibility(visible = executionState.isRunning || deviceState.pumpOn) {
                 Button(
@@ -184,13 +185,13 @@ fun DashboardScreen(
                     Spacer(Modifier.width(10.dp))
                     Column(horizontalAlignment = Alignment.Start) {
                         Text(
-                            text = "滿袋停止（立即關氣泵）",
-                            fontSize = 18.sp,
+                            text = "STOP · BAG FULL (PUMP OFF)",
+                            fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
                         )
                         if (executionState.isRunning) {
                             Text(
-                                text = "已累計打氣 ${RecipeExecutionEngine.formatSec(executionState.accumulatedPumpSec)}s",
+                                text = "Pumped ${RecipeExecutionEngine.formatSec(executionState.accumulatedPumpSec)}s so far",
                                 style = TabularNumberStyle.copy(fontSize = 13.sp, color = CrispWhite.copy(alpha = 0.9f)),
                             )
                         }
@@ -219,11 +220,11 @@ fun DashboardScreen(
             )
         }
 
-        // 7. Favorite Recipe Quick Slots (最愛 1 / 最愛 2 / 最愛 3)
+        // 7. Favorite Recipe Quick Slots (Favorite 1 / Favorite 2 / Favorite 3)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "最愛 Recipe 快捷槽位",
+                    text = "Favorite Quick-Launch Slots",
                     style = MaterialTheme.typography.titleMedium,
                     color = CharcoalText,
                 )
@@ -245,7 +246,7 @@ fun DashboardScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "官方預設流程（Storz & Bickel）",
+                    text = "Official Presets (Storz & Bickel)",
                     style = MaterialTheme.typography.titleMedium,
                     color = CharcoalText,
                 )
@@ -267,9 +268,9 @@ fun DashboardScreen(
 
     if (showAddBagDialog) {
         AddOrRenameBagDialog(
-            title = "新增袋子尺寸",
+            title = "Add Bag Size",
             initialName = "",
-            confirmLabel = "新增",
+            confirmLabel = "Add",
             onConfirm = onAddBag,
             onDismiss = { showAddBagDialog = false },
         )
@@ -313,7 +314,7 @@ private fun DashboardHeader(
             }
             if (deviceState.isMockMode) {
                 Text(
-                    text = "模擬器模式（Mock BLE）",
+                    text = "Simulator Mode (Mock BLE)",
                     style = MaterialTheme.typography.labelSmall,
                     color = SbOrange,
                 )
@@ -321,10 +322,10 @@ private fun DashboardHeader(
         }
 
         val (pillBg, pillText, pillLabel) = when (deviceState.connectionStatus) {
-            ConnectionStatus.CONNECTED -> Triple(SuccessGreenBg, SuccessGreen, "已連線")
-            ConnectionStatus.CONNECTING, ConnectionStatus.SCANNING -> Triple(SbOrangeTint, SbOrange, "連線中…")
-            ConnectionStatus.RECONNECTING -> Triple(DangerRedBg, DangerRed, "重連中…")
-            ConnectionStatus.DISCONNECTED -> Triple(LightSurface, MutedLabel, "未連線")
+            ConnectionStatus.CONNECTED -> Triple(SuccessGreenBg, SuccessGreen, "Connected")
+            ConnectionStatus.CONNECTING, ConnectionStatus.SCANNING -> Triple(SbOrangeTint, SbOrange, "Connecting…")
+            ConnectionStatus.RECONNECTING -> Triple(DangerRedBg, DangerRed, "Reconnecting…")
+            ConnectionStatus.DISCONNECTED -> Triple(LightSurface, MutedLabel, "Disconnected")
         }
 
         Surface(
@@ -375,7 +376,7 @@ private fun BagQuickSwitcherRow(
                 val factorTag = if (bag.capacityFactorPercent != 100) " (${bag.capacityFactorPercent}%)" else ""
                 "${RecipeExecutionEngine.formatSec(effectiveSec)}s$factorTag"
             } else {
-                "未校正"
+                "Uncalibrated"
             }
             Surface(
                 onClick = { onSelectBag(bag.id) },
@@ -413,9 +414,9 @@ private fun BagQuickSwitcherRow(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Default.Add, contentDescription = "新增袋子", tint = SbOrange, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Add, contentDescription = "Add Bag", tint = SbOrange, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("新增袋子", style = MaterialTheme.typography.labelLarge, color = CharcoalText)
+                Text("Add Bag", style = MaterialTheme.typography.labelLarge, color = CharcoalText)
             }
         }
     }
@@ -446,9 +447,9 @@ private fun TelemetryCard(
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Column {
-                    Text("目前溫度", style = MaterialTheme.typography.labelSmall, color = MutedLabel)
+                    Text("CURRENT TEMP", style = MaterialTheme.typography.labelSmall, color = MutedLabel)
                     Text(
-                        text = String.format("%.1f°C", deviceState.currentTempC),
+                        text = String.format(Locale.US, "%.1f°C", deviceState.currentTempC),
                         style = TabularNumberStyle.copy(
                             fontSize = 42.sp,
                             fontWeight = FontWeight.Bold,
@@ -458,7 +459,7 @@ private fun TelemetryCard(
                 }
 
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("目標溫度", style = MaterialTheme.typography.labelSmall, color = MutedLabel)
+                    Text("TARGET TEMP", style = MaterialTheme.typography.labelSmall, color = MutedLabel)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             onClick = { onAdjustTargetTemp(-1) },
@@ -522,7 +523,7 @@ private fun TelemetryCard(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (deviceState.heaterOn) "加熱器：開" else "加熱器：關",
+                            text = if (deviceState.heaterOn) "Heater: ON" else "Heater: OFF",
                             fontWeight = FontWeight.SemiBold,
                             color = if (deviceState.heaterOn) CrispWhite else CharcoalText,
                         )
@@ -550,7 +551,7 @@ private fun TelemetryCard(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (deviceState.pumpOn) "氣泵：開" else "氣泵：關",
+                            text = if (deviceState.pumpOn) "Air: ON" else "Air: OFF",
                             fontWeight = FontWeight.SemiBold,
                             color = if (deviceState.pumpOn) CrispWhite else CharcoalText,
                         )
@@ -576,11 +577,11 @@ private fun TelemetryCard(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val modeLabel = if (executionState.runMode == com.volcanologist.app.engine.RunMode.CALIBRATION_FIRST_BAG) {
-                                "【手動校正】"
+                                "[Calibrating] "
                             } else if (executionState.isScaled) {
-                                "【自動縮放 ${RecipeExecutionEngine.formatSec(executionState.totalPlannedPumpSec)}s】"
+                                "[Scaled ${RecipeExecutionEngine.formatSec(executionState.totalPlannedPumpSec)}s] "
                             } else {
-                                "【自動執行】"
+                                "[Auto] "
                             }
                             Text(
                                 text = "$modeLabel${executionState.recipeName}",
@@ -591,7 +592,7 @@ private fun TelemetryCard(
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                text = "累計吹氣 ${RecipeExecutionEngine.formatSec(executionState.accumulatedPumpSec)}s",
+                                text = "Pumped ${RecipeExecutionEngine.formatSec(executionState.accumulatedPumpSec)}s",
                                 style = TabularNumberStyle.copy(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
@@ -641,15 +642,15 @@ private fun FirstBagCalibrationCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "第一袋（手動按停校正）",
+                    text = "First-Bag Manual Calibration",
                     style = MaterialTheme.typography.titleSmall,
                     color = CharcoalText,
                 )
                 Spacer(Modifier.height(2.dp))
                 val desc = if (bag?.isCalibrated == true) {
-                    "目前「${bag.name}」基準：${RecipeExecutionEngine.formatSec(bag.calibratedPumpSec!!)}s · 可隨時重新校正"
+                    "Current \"${bag.name}\" benchmark: ${RecipeExecutionEngine.formatSec(bag.calibratedPumpSec!!)}s · Recalibrate anytime"
                 } else {
-                    "目前「${bag?.name ?: "袋子"}」尚未校正，按停滿袋後後續自動等比例縮放"
+                    "\"${bag?.name ?: "Bag"}\" is uncalibrated — stop when full to enable proportional scaling"
                 }
                 Text(desc, style = MaterialTheme.typography.bodySmall, color = MutedLabel)
             }
@@ -663,7 +664,7 @@ private fun FirstBagCalibrationCard(
             ) {
                 Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("開始校正", fontWeight = FontWeight.Bold)
+                Text("Calibrate", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -697,9 +698,9 @@ private fun FavoriteSlotCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Star, contentDescription = null, tint = HairlineBorder, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("最愛 $slot（空槽位）", color = MutedLabel, fontWeight = FontWeight.Medium)
+                    Text("Favorite $slot (Empty)", color = MutedLabel, fontWeight = FontWeight.Medium)
                 }
-                Text("前往積木編輯 +", color = SbOrange, style = MaterialTheme.typography.labelLarge)
+                Text("Build in Editor +", color = SbOrange, style = MaterialTheme.typography.labelLarge)
             }
         } else {
             val plan = BagScalingEngine.buildScaledPlan(recipe, selectedBag)
@@ -717,7 +718,7 @@ private fun FavoriteSlotCard(
                             color = SbOrange,
                         ) {
                             Text(
-                                text = "最愛 $slot",
+                                text = "Fav $slot",
                                 color = CrispWhite,
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -734,9 +735,9 @@ private fun FavoriteSlotCard(
                     }
                     Spacer(Modifier.height(4.dp))
                     val pumpSummary = if (plan.isScaled) {
-                        "原始 ${plan.totalRawPumpSec}s → 縮放 ${RecipeExecutionEngine.formatSec(plan.totalEffectivePumpSec)}s"
+                        "Raw ${plan.totalRawPumpSec}s → Scaled ${RecipeExecutionEngine.formatSec(plan.totalEffectivePumpSec)}s"
                     } else {
-                        "吹氣 ${plan.totalRawPumpSec}s · 等待 ${plan.totalWaitSec}s"
+                        "Pump ${plan.totalRawPumpSec}s · Wait ${plan.totalWaitSec}s"
                     }
                     Text(
                         text = "${recipe.tempRangeLabel} · $pumpSummary",
@@ -744,7 +745,7 @@ private fun FavoriteSlotCard(
                     )
                 }
                 IconButton(onClick = { onEdit(recipe) }) {
-                    Icon(Icons.Default.Edit, contentDescription = "編輯", tint = MutedLabel)
+                    Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MutedLabel)
                 }
                 Button(
                     onClick = { onRun(recipe) },
@@ -754,7 +755,7 @@ private fun FavoriteSlotCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("自動執行")
+                    Text("Run")
                 }
             }
         }
@@ -800,7 +801,7 @@ private fun OfficialRecipeCard(
                         border = BorderStroke(1.dp, HairlineBorder),
                     ) {
                         Text(
-                            text = "官方預設",
+                            text = "Official",
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedLabel,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -818,9 +819,9 @@ private fun OfficialRecipeCard(
             }
 
             val scaleInfo = if (plan.isScaled && selectedBag != null) {
-                "套用「${selectedBag.name}」縮放：${plan.totalRawPumpSec}s → ${RecipeExecutionEngine.formatSec(plan.totalEffectivePumpSec)}s（等待 ${plan.totalWaitSec}s 不變）"
+                "Scaled for \"${selectedBag.name}\": ${plan.totalRawPumpSec}s → ${RecipeExecutionEngine.formatSec(plan.totalEffectivePumpSec)}s (wait ${plan.totalWaitSec}s unchanged)"
             } else {
-                "共 ${recipe.blocks.size} 塊積木 · 原始吹氣 ${plan.totalRawPumpSec}s · 等待 ${plan.totalWaitSec}s"
+                "${recipe.blocks.size} blocks · Raw pump ${plan.totalRawPumpSec}s · Wait ${plan.totalWaitSec}s"
             }
             Text(
                 text = scaleInfo,
@@ -841,7 +842,7 @@ private fun OfficialRecipeCard(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("自動執行")
+                    Text("Auto Run")
                 }
 
                 if (selectedBag?.isCalibrated != true) {
@@ -853,7 +854,7 @@ private fun OfficialRecipeCard(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(vertical = 8.dp),
                     ) {
-                        Text("第一袋校正", color = SbOrange, fontSize = 13.sp)
+                        Text("1st-Bag Cal", color = SbOrange, fontSize = 13.sp)
                     }
                 }
 
@@ -861,7 +862,7 @@ private fun OfficialRecipeCard(
                     onClick = onCopyEdit,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 ) {
-                    Text("複製編輯", color = MutedLabel, fontSize = 13.sp)
+                    Text("Copy & Edit", color = MutedLabel, fontSize = 13.sp)
                 }
             }
         }

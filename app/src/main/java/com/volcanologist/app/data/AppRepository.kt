@@ -61,9 +61,24 @@ class DataStoreAppStateStorage(
 
     companion object {
         fun ensureOfficialPresetsPresent(state: PersistedAppState): PersistedAppState {
+            val officialById = OfficialRecipes.defaultRecipes().associateBy { it.id }
             val existingIds = state.recipes.map { it.id }.toSet()
             val missingOfficials = OfficialRecipes.defaultRecipes().filterNot { it.id in existingIds }
-            val bags = state.bags.ifEmpty { OfficialRecipes.defaultBags() }
+            val refreshedRecipes = state.recipes.map { recipe ->
+                val official = officialById[recipe.id]
+                if (official != null && recipe.isOfficial) {
+                    official.copy(favoriteSlot = recipe.favoriteSlot)
+                } else {
+                    recipe
+                }
+            }
+            val bags = state.bags.ifEmpty { OfficialRecipes.defaultBags() }.map { bag ->
+                when {
+                    bag.id == OfficialRecipes.BAG_SMALL_ID && bag.name == "小袋" -> bag.copy(name = "Small Bag")
+                    bag.id == OfficialRecipes.BAG_LARGE_ID && bag.name == "大袋" -> bag.copy(name = "Large Bag")
+                    else -> bag
+                }
+            }
             val selectedBagId = if (bags.any { it.id == state.selectedBagId }) {
                 state.selectedBagId
             } else {
@@ -72,7 +87,7 @@ class DataStoreAppStateStorage(
             return state.copy(
                 bags = bags,
                 selectedBagId = selectedBagId,
-                recipes = missingOfficials + state.recipes,
+                recipes = missingOfficials + refreshedRecipes,
             )
         }
     }

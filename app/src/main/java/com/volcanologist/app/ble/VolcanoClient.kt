@@ -48,7 +48,7 @@ interface VolcanoClient {
     suspend fun setPump(on: Boolean): Boolean
 
     /**
-     * Zero-latency priority pump shutdown used by the "滿袋停止" button.
+     * Zero-latency priority pump shutdown used by the "STOP (BAG FULL)" button.
      */
     suspend fun emergencyStopPump(): Boolean
 

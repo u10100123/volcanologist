@@ -52,7 +52,7 @@ class MockVolcanoClient(
         }
         _scannedDevices.value = listOf(
             ScannedVolcanoDevice(
-                name = "S&B VOLCANO HYBRID (模擬器)",
+                name = "S&B VOLCANO HYBRID (Simulator)",
                 address = MOCK_ADDRESS,
                 rssi = -42,
             )
@@ -74,7 +74,7 @@ class MockVolcanoClient(
         _state.update {
             it.copy(
                 connectionStatus = ConnectionStatus.CONNECTED,
-                deviceName = deviceName ?: "S&B VOLCANO HYBRID (模擬器)",
+                deviceName = deviceName ?: "S&B VOLCANO HYBRID (Simulator)",
                 deviceAddress = address.ifBlank { MOCK_ADDRESS },
                 firmwareVersion = "V01.03-MOCK",
                 serialNumber = "VH-MOCK-001",
@@ -99,7 +99,7 @@ class MockVolcanoClient(
         _state.update {
             it.copy(
                 connectionStatus = ConnectionStatus.RECONNECTING,
-                lastError = "模擬藍牙連線中斷，正在嘗試自動重連…",
+                lastError = "Simulated BLE disconnect — attempting auto-reconnect…",
             )
         }
         scope.launch {

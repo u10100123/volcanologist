@@ -10,6 +10,17 @@ Say:
 
 All three Flows automatically scale proportionally to your calibrated bag size, and the ESP32-S3 automatically releases BLE after 2 minutes of idle so your Android app can connect freely too.
 
+> **New to ESP32-S3, PlatformIO, or SinricPro?**
+> Follow our **ultra-detailed, beginner-friendly walkthrough**: [**Complete ESP32-S3 Google Home Setup Guide (`docs/ESP32_S3_GOOGLE_HOME_SETUP_GUIDE.md`)**](../docs/ESP32_S3_GOOGLE_HOME_SETUP_GUIDE.md) — covers which USB-C port to use on your board, exact button clicks in VS Code & Google Home, Android browser IP tips, and symptom-by-symptom troubleshooting!
+
+| `http://volcano.local` — Live Voice Flow Execution | `http://192.168.x.x` — First-Bag Calibration Mode |
+| :---: | :---: |
+| <img src="../docs/screenshots/volcano-local-active.png" alt="volcano.local Live Flow Execution" width="340" /> | <img src="../docs/screenshots/volcano-local-calibration.png" alt="volcano.local First Bag Calibration" width="340" /> |
+
+<p align="center">
+  <img src="../docs/screenshots/google-home-sinricpro-setup.png" alt="SinricPro and Google Home Setup" width="760" />
+</p>
+
 ---
 
 ## How It Works
@@ -78,11 +89,11 @@ Edit `esp32s3-voice-bridge/include/secrets.h` and paste:
 
 #### Option A: VS Code + PlatformIO (Recommended — Zero library headaches)
 1. Install **VS Code** and the **PlatformIO IDE** extension.
-2. Open the `esp32s3-voice-bridge` folder in VS Code.
-3. Plug in your ESP32-S3 via USB-C.
+2. Open the `esp32s3-voice-bridge` folder specifically in VS Code (**File → Open Folder... → `esp32s3-voice-bridge`**).
+3. Plug your USB-C **data** cable into the port labeled **`USB`** (not `UART`) on your ESP32-S3 board.
 4. Click **PlatformIO: Upload** (the `→` arrow in the bottom status bar).
-5. Click **Serial Monitor** (plug icon, `115200` baud) to confirm:
-   * `[WiFi] Connected! IP: 192.168.x.x`
+5. Click **Serial Monitor** (plug icon, `115200` baud) and tap `RST` once to confirm:
+   * `[WiFi] Connected! IP: 192.168.x.x` *(write down this IP address for Android browsers!)*
    * `[mDNS] Web UI ready at http://volcano.local`
    * `[Voice] Connected to SinricPro Cloud (Google Home ready!)`
 
@@ -130,10 +141,10 @@ Now place your ESP32-S3 plugged into USB power within ~5 meters of your Volcano 
 
 ---
 
-### Step 6: Calibrate Your Bag Size Once (`http://volcano.local`)
+### Step 6: Calibrate Your Bag Size Once (`http://volcano.local` or `http://192.168.x.x`)
 
-1. Open **`http://volcano.local`** (or the ESP32-S3's IP printed in Serial Monitor) on your phone browser.
-2. Tap **Start First-Bag Calibration** (or type your already-calibrated bag seconds from the Android app, e.g. `44.5`, and tap **Save Bag Settings**).
+1. Open **`http://volcano.local`** (or **`http://192.168.x.x`** using the ESP32-S3's IP printed in Serial Monitor — recommended on Android phones) in your browser.
+2. Tap **Start First-Bag Calibration** (or type your already-calibrated bag seconds from the Volcanologist Android app, e.g. `44.5`, and tap **Save Bag Settings**).
 3. If calibrating live, tap the big red **STOP PUMP / FULL BAG** button when your balloon is full — the ESP32-S3 saves that exact benchmark into flash memory and proportionally scales Flow 1, Flow 2, and Flow 3 automatically!
 
 ---

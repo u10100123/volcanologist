@@ -13,14 +13,14 @@ object OfficialRecipes {
     fun defaultBags(): List<BagProfile> = listOf(
         BagProfile(
             id = BAG_SMALL_ID,
-            name = "小袋",
+            name = "Small Bag",
             calibratedPumpSec = null,
             capacityFactorPercent = 100,
             lastCalibratedAtMillis = null,
         ),
         BagProfile(
             id = BAG_LARGE_ID,
-            name = "大袋",
+            name = "Large Bag",
             calibratedPumpSec = null,
             capacityFactorPercent = 100,
             lastCalibratedAtMillis = null,
@@ -35,7 +35,7 @@ object OfficialRecipes {
         Recipe(
             id = FLOW_ONE_ID,
             name = "Flow One",
-            description = "官方漸進風味梯：170°C 起步，每段升溫 5°C 柔和萃取香氣",
+            description = "Official flavor ladder: starts at 170°C, stepping +5°C per stage for smooth terpene extraction",
             isOfficial = true,
             blocks = listOf(
                 RecipeBlock(id = "f1_1", type = BlockType.TEMPERATURE, value = 170),
@@ -54,7 +54,7 @@ object OfficialRecipes {
         Recipe(
             id = FLOW_TWO_ID,
             name = "Flow Two",
-            description = "官方中溫均衡：180°C → 190°C → 200°C 三段平衡口感與濃度",
+            description = "Official balanced mid-temp: 180°C → 190°C → 200°C across 3 balanced stages",
             isOfficial = true,
             blocks = listOf(
                 RecipeBlock(id = "f2_1", type = BlockType.TEMPERATURE, value = 180),
@@ -69,7 +69,7 @@ object OfficialRecipes {
         Recipe(
             id = FLOW_THREE_ID,
             name = "Flow Three",
-            description = "官方高溫濃郁：190°C → 205°C → 220°C 完整深層萃取",
+            description = "Official dense high-temp: 190°C → 205°C → 220°C for full deep extraction",
             isOfficial = true,
             blocks = listOf(
                 RecipeBlock(id = "f3_1", type = BlockType.TEMPERATURE, value = 190),
@@ -83,8 +83,8 @@ object OfficialRecipes {
         ),
         Recipe(
             id = BALLOON_CLASSIC_ID,
-            name = "Balloon 單溫直吹",
-            description = "官方標準單溫：185°C 預熱等待 3 秒後連續充氣",
+            name = "Balloon Single-Temp",
+            description = "Official classic balloon fill: preheat to 185°C, soak 3s, then continuous fill",
             isOfficial = true,
             blocks = listOf(
                 RecipeBlock(id = "fb_1", type = BlockType.TEMPERATURE, value = 185),

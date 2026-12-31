@@ -35,15 +35,15 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 enum class AppTab(val label: String) {
-    DASHBOARD("主控台"),
-    EDITOR("積木編輯"),
-    SETTINGS("袋子與設定"),
+    DASHBOARD("Dashboard"),
+    EDITOR("Block Editor"),
+    SETTINGS("Bags & Settings"),
 }
 
 data class EditorDraft(
     val sourceRecipeId: String? = null,
     val isFromOfficial: Boolean = false,
-    val name: String = "自訂流程",
+    val name: String = "Custom Flow",
     val favoriteSlot: Int? = null,
     val blocks: List<RecipeBlock> = listOf(
         RecipeBlock(type = BlockType.TEMPERATURE, value = 185),
@@ -90,7 +90,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
                     is ExecutionEvent.CalibrationRecorded -> {
                         vibrateFeedback(longPattern = false)
                         _snackbarMessages.tryEmit(
-                            "已更新「${event.bagName}」容量基準：${RecipeExecutionEngine.formatSec(event.measuredPumpSec)} 秒，後續將自動套用"
+                            "Updated \"${event.bagName}\" benchmark to ${RecipeExecutionEngine.formatSec(event.measuredPumpSec)}s — auto-scaling enabled"
                         )
                     }
 
@@ -98,7 +98,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
                         vibrateFeedback(longPattern = true)
                         playCompletionChime()
                         _snackbarMessages.tryEmit(
-                            "滿袋完成！「${event.recipeName}」累計打氣 ${RecipeExecutionEngine.formatSec(event.totalPumpSec)} 秒"
+                            "Bag full! \"${event.recipeName}\" pumped ${RecipeExecutionEngine.formatSec(event.totalPumpSec)}s total"
                         )
                     }
 
@@ -146,7 +146,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
         }
         viewModelScope.launch {
             runtime.setMockMode(true)
-            runtime.activeClient.connect("00:11:22:33:44:55", "S&B VOLCANO HYBRID (模擬器)")
+            runtime.activeClient.connect("00:11:22:33:44:55", "S&B VOLCANO HYBRID (Simulator)")
             startForegroundProtection()
         }
     }
@@ -159,7 +159,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
 
     fun simulateMockDisconnect() {
         runtime.getMockClientOrNull()?.simulateUnexpectedDisconnect()
-            ?: _snackbarMessages.tryEmit("請先開啟模擬器模式")
+            ?: _snackbarMessages.tryEmit("Enable Simulator Mode first")
     }
 
     fun adjustTargetTemp(deltaC: Int) {
@@ -170,7 +170,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
     fun setTargetTemp(tempC: Int) {
         viewModelScope.launch {
             if (!deviceState.value.isConnected) {
-                _snackbarMessages.tryEmit("尚未連線 Volcano Hybrid（可在設定頁啟用模擬器測試）")
+                _snackbarMessages.tryEmit("Not connected to Volcano Hybrid (or enable Simulator in Settings)")
                 return@launch
             }
             runtime.activeClient.setTargetTemperature(tempC)
@@ -180,7 +180,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
     fun toggleHeater() {
         viewModelScope.launch {
             if (!deviceState.value.isConnected) {
-                _snackbarMessages.tryEmit("尚未連線 Volcano Hybrid")
+                _snackbarMessages.tryEmit("Not connected to Volcano Hybrid")
                 return@launch
             }
             runtime.activeClient.setHeater(!deviceState.value.heaterOn)
@@ -190,7 +190,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
     fun togglePump() {
         viewModelScope.launch {
             if (!deviceState.value.isConnected) {
-                _snackbarMessages.tryEmit("尚未連線 Volcano Hybrid")
+                _snackbarMessages.tryEmit("Not connected to Volcano Hybrid")
                 return@launch
             }
             val next = !deviceState.value.pumpOn
@@ -206,7 +206,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
 
     fun requestAutoRunRecipe(recipe: Recipe) {
         if (!deviceState.value.isConnected) {
-            _snackbarMessages.tryEmit("請先連線 Volcano Hybrid（或於設定頁開啟模擬器模式）")
+            _snackbarMessages.tryEmit("Connect to Volcano Hybrid first (or enable Simulator Mode in Settings)")
             return
         }
         val bag = currentSelectedBag()
@@ -246,7 +246,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
 
     fun startFirstBagCalibrationSingleTemp(tempC: Int) {
         if (!deviceState.value.isConnected) {
-            _snackbarMessages.tryEmit("請先連線 Volcano Hybrid（或於設定頁開啟模擬器模式）")
+            _snackbarMessages.tryEmit("Connect to Volcano Hybrid first (or enable Simulator Mode in Settings)")
             return
         }
         val bag = currentSelectedBag() ?: return
@@ -261,7 +261,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
     fun startFirstBagCalibrationWithRecipe(recipe: Recipe, bag: BagProfile? = currentSelectedBag()) {
         val targetBag = bag ?: return
         if (!deviceState.value.isConnected) {
-            _snackbarMessages.tryEmit("請先連線 Volcano Hybrid（或於設定頁開啟模擬器模式）")
+            _snackbarMessages.tryEmit("Connect to Volcano Hybrid first (or enable Simulator Mode in Settings)")
             return
         }
         startForegroundProtection()
@@ -287,7 +287,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
                 calibratedPumpSec = prompt.measuredPumpSec,
             )
             _snackbarMessages.tryEmit(
-                "已更新「${prompt.bagName}」容量基準：${RecipeExecutionEngine.formatSec(prompt.measuredPumpSec)} 秒"
+                "Updated \"${prompt.bagName}\" benchmark: ${RecipeExecutionEngine.formatSec(prompt.measuredPumpSec)}s"
             )
         }
     }
@@ -307,7 +307,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
     fun addBag(name: String) {
         viewModelScope.launch {
             repository.addBag(persistedState.value, name)
-            _snackbarMessages.tryEmit("已新增袋子「${name.trim()}」")
+            _snackbarMessages.tryEmit("Added bag \"${name.trim()}\"")
         }
     }
 
@@ -326,7 +326,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
     fun resetBagCalibration(bagId: String) {
         viewModelScope.launch {
             repository.updateBagCalibration(persistedState.value, bagId, null, null)
-            _snackbarMessages.tryEmit("已清除該袋子校正基準")
+            _snackbarMessages.tryEmit("Cleared bag calibration benchmark")
         }
     }
 
@@ -343,10 +343,10 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
             repository.updateSettings(persistedState.value) { it.copy(useMockMode = enabled) }
             runtime.setMockMode(enabled)
             if (enabled) {
-                runtime.activeClient.connect("00:11:22:33:44:55", "S&B VOLCANO HYBRID (模擬器)")
-                _snackbarMessages.tryEmit("已啟用模擬器模式（Mock BLE）並自動連線")
+                runtime.activeClient.connect("00:11:22:33:44:55", "S&B VOLCANO HYBRID (Simulator)")
+                _snackbarMessages.tryEmit("Simulator Mode (Mock BLE) enabled and connected")
             } else {
-                _snackbarMessages.tryEmit("已切換至真實藍牙 BLE 模式")
+                _snackbarMessages.tryEmit("Switched to real Bluetooth LE mode")
             }
         }
     }
@@ -369,7 +369,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
         _editorDraft.value = EditorDraft(
             sourceRecipeId = if (asDuplicateCopy || recipe.isOfficial) null else recipe.id,
             isFromOfficial = recipe.isOfficial,
-            name = if (asDuplicateCopy || recipe.isOfficial) "${recipe.name}（自訂）" else recipe.name,
+            name = if (asDuplicateCopy || recipe.isOfficial) "${recipe.name} (Custom)" else recipe.name,
             favoriteSlot = if (asDuplicateCopy || recipe.isOfficial) null else recipe.favoriteSlot,
             blocks = recipe.blocks.map { it.copy(id = UUID.randomUUID().toString()) },
         )
@@ -380,7 +380,7 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
         _editorDraft.value = EditorDraft(
             sourceRecipeId = null,
             isFromOfficial = false,
-            name = if (targetFavoriteSlot != null) "最愛流程 $targetFavoriteSlot" else "新自訂流程",
+            name = if (targetFavoriteSlot != null) "Favorite Flow $targetFavoriteSlot" else "New Custom Flow",
             favoriteSlot = targetFavoriteSlot,
             blocks = listOf(
                 RecipeBlock(type = BlockType.TEMPERATURE, value = 185),
@@ -444,14 +444,14 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
     fun saveEditorDraft(favoriteSlot: Int?) {
         val draft = _editorDraft.value
         if (draft.blocks.isEmpty()) {
-            _snackbarMessages.tryEmit("請先拖曳至少一塊積木到左側流程區")
+            _snackbarMessages.tryEmit("Add at least one block to the left sequence stack first")
             return
         }
-        val recipeName = draft.name.trim().ifEmpty { "自訂流程" }
+        val recipeName = draft.name.trim().ifEmpty { "Custom Flow" }
         val recipe = Recipe(
             id = draft.sourceRecipeId ?: UUID.randomUUID().toString(),
             name = recipeName,
-            description = "自訂積木流程 · ${draft.blocks.size} 塊積木",
+            description = "Custom block flow · ${draft.blocks.size} blocks",
             isOfficial = false,
             blocks = draft.blocks,
             favoriteSlot = favoriteSlot,
@@ -466,8 +466,8 @@ class VolcanoViewModel(application: Application) : AndroidViewModel(application)
                     favoriteSlot = favoriteSlot,
                 )
             }
-            val slotMsg = if (favoriteSlot != null) "並綁定至「最愛 $favoriteSlot」" else ""
-            _snackbarMessages.tryEmit("已儲存「$recipeName」$slotMsg")
+            val slotMsg = if (favoriteSlot != null) " and pinned to Favorite $favoriteSlot" else ""
+            _snackbarMessages.tryEmit("Saved \"$recipeName\"$slotMsg")
         }
     }
 

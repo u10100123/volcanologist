@@ -203,7 +203,7 @@ fun RcxEditorScreen(
                     OutlinedTextField(
                         value = draft.name,
                         onValueChange = onUpdateName,
-                        placeholder = { Text("輸入 Recipe 名稱", fontSize = 13.sp) },
+                        placeholder = { Text("Enter recipe name", fontSize = 13.sp) },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.titleSmall.copy(color = CharcoalText),
                         modifier = Modifier.weight(1f),
@@ -211,7 +211,7 @@ fun RcxEditorScreen(
 
                     Box {
                         IconButton(onClick = { showLoadMenu = true }) {
-                            Icon(Icons.Default.FolderOpen, contentDescription = "載入流程", tint = MutedLabel)
+                            Icon(Icons.Default.FolderOpen, contentDescription = "Load recipe", tint = MutedLabel)
                         }
                         DropdownMenu(
                             expanded = showLoadMenu,
@@ -222,7 +222,7 @@ fun RcxEditorScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = if (r.isOfficial) "${r.name}（官方）" else r.name,
+                                            text = if (r.isOfficial) "${r.name} (Official)" else r.name,
                                             color = CharcoalText,
                                         )
                                     },
@@ -243,7 +243,7 @@ fun RcxEditorScreen(
                     ) {
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("儲存", fontWeight = FontWeight.Bold)
+                        Text("Save", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -280,7 +280,7 @@ fun RcxEditorScreen(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
-                                text = "原始吹氣總秒數：${scaledPlan.totalRawPumpSec}s（等待 ${scaledPlan.totalWaitSec}s）",
+                                text = "Raw Pump Total: ${scaledPlan.totalRawPumpSec}s (Wait ${scaledPlan.totalWaitSec}s)",
                                 style = TabularNumberStyle.copy(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -288,9 +288,9 @@ fun RcxEditorScreen(
                                 ),
                             )
                             val previewText = if (scaledPlan.isScaled && selectedBag != null) {
-                                "套用「${selectedBag.name} ${RecipeExecutionEngine.formatSec(selectedBag.effectiveTargetPumpSec!!)}s」縮放預覽：${RecipeExecutionEngine.formatSec(scaledPlan.totalEffectivePumpSec)}s"
+                                "Scaled for \"${selectedBag.name} (${RecipeExecutionEngine.formatSec(selectedBag.effectiveTargetPumpSec!!)}s)\": ${RecipeExecutionEngine.formatSec(scaledPlan.totalEffectivePumpSec)}s"
                             } else {
-                                "目前袋子「${selectedBag?.name ?: "--"}」尚未校正（顯示原始秒數）"
+                                "Bag \"${selectedBag?.name ?: "--"}\" uncalibrated (showing raw seconds)"
                             }
                             Text(
                                 text = previewText,
@@ -317,7 +317,7 @@ fun RcxEditorScreen(
                                     Spacer(Modifier.height(12.dp))
                                 }
                                 Text(
-                                    text = "長按右側零件箱積木\n往左拖移至此堆疊流程",
+                                    text = "Long-press a block in Toolbox\nand drag left to stack here",
                                     color = MutedLabel,
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
@@ -419,9 +419,9 @@ fun RcxEditorScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Column {
-                        Text("零件箱", style = MaterialTheme.typography.titleSmall, color = CharcoalText)
+                        Text("Toolbox", style = MaterialTheme.typography.titleSmall, color = CharcoalText)
                         Text(
-                            "調好數值後，長按往左拖曳堆疊",
+                            "Set value, then long-press & drag left",
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedLabel,
                         )
@@ -429,13 +429,13 @@ fun RcxEditorScreen(
 
                     // Part 1: Temperature Block
                     ToolboxPartCard(
-                        title = "溫度",
+                        title = "Temp",
                         icon = Icons.Default.Thermostat,
                         valueText = "${toolboxTemp}°C",
                         accentBg = SbOrange,
                         accentFg = CrispWhite,
                         borderColor = SbDeepOrange,
-                        extraChipLabel = "步進 ±${tempStepSize}°C",
+                        extraChipLabel = "Step ±${tempStepSize}°C",
                         onExtraChipClick = { tempStepSize = if (tempStepSize == 1) 5 else 1 },
                         onDecrement = { toolboxTemp = (toolboxTemp - tempStepSize).coerceAtLeast(40) },
                         onIncrement = { toolboxTemp = (toolboxTemp + tempStepSize).coerceAtMost(230) },
@@ -467,7 +467,7 @@ fun RcxEditorScreen(
 
                     // Part 2: Pump / Blow Air Block
                     ToolboxPartCard(
-                        title = "秒數吹氣",
+                        title = "Pump Air",
                         icon = Icons.Default.Air,
                         valueText = "${toolboxPumpSec}s",
                         accentBg = SbOrangeTint,
@@ -503,7 +503,7 @@ fun RcxEditorScreen(
 
                     // Part 3: Wait / Hold Block
                     ToolboxPartCard(
-                        title = "秒數等待",
+                        title = "Wait / Soak",
                         icon = Icons.Default.HourglassEmpty,
                         valueText = "${toolboxWaitSec}s",
                         accentBg = WaitSlateBg,
@@ -556,7 +556,7 @@ fun RcxEditorScreen(
 
     if (showSaveDialog) {
         SaveFavoriteSlotDialog(
-            recipeName = draft.name.ifBlank { "自訂流程" },
+            recipeName = draft.name.ifBlank { "Custom Flow" },
             currentSlot = draft.favoriteSlot,
             existingFavorites = favoritesMap,
             onSave = { slot -> onSaveDraft(slot) },
@@ -676,7 +676,7 @@ private fun StackedRcxBlockItem(
                     ) {
                         Icon(
                             Icons.Default.DragIndicator,
-                            contentDescription = "長按排序",
+                            contentDescription = "Long-press to reorder",
                             tint = fgColor.copy(alpha = 0.6f),
                             modifier = Modifier.size(16.dp),
                         )
@@ -736,7 +736,7 @@ private fun StackedRcxBlockItem(
                             )
                         }
                         IconButton(onClick = onDelete) {
-                            Icon(Icons.Default.Delete, contentDescription = "刪除積木", tint = DangerRed)
+                            Icon(Icons.Default.Delete, contentDescription = "Delete block", tint = DangerRed)
                         }
                     }
                 }
@@ -884,7 +884,7 @@ private fun ToolboxPartCard(
                         }
                     } else {
                         Text(
-                            text = "長按上方往左拖",
+                            text = "Hold header & drag left",
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedLabel,
                         )
@@ -900,8 +900,8 @@ private fun ToolboxPartCard(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "加入", tint = SbOrange, modifier = Modifier.size(14.dp))
-                            Text("加入", style = MaterialTheme.typography.labelSmall, color = SbDeepOrange)
+                            Icon(Icons.Default.Add, contentDescription = "Add", tint = SbOrange, modifier = Modifier.size(14.dp))
+                            Text("Add", style = MaterialTheme.typography.labelSmall, color = SbDeepOrange)
                         }
                     }
                 }
@@ -1008,7 +1008,7 @@ private fun blockStyle(type: BlockType): BlockVisualStyle = when (type) {
         fg = CrispWhite,
         border = SbDeepOrange,
         icon = Icons.Default.Thermostat,
-        label = "溫度",
+        label = "Temp",
     )
 
     BlockType.PUMP -> BlockVisualStyle(
@@ -1016,7 +1016,7 @@ private fun blockStyle(type: BlockType): BlockVisualStyle = when (type) {
         fg = CharcoalText,
         border = SbOrange,
         icon = Icons.Default.Air,
-        label = "秒數吹氣",
+        label = "Pump Air",
     )
 
     BlockType.WAIT -> BlockVisualStyle(
@@ -1024,6 +1024,6 @@ private fun blockStyle(type: BlockType): BlockVisualStyle = when (type) {
         fg = WaitSlate,
         border = WaitSlate.copy(alpha = 0.45f),
         icon = Icons.Default.HourglassEmpty,
-        label = "秒數等待",
+        label = "Wait / Soak",
     )
 }

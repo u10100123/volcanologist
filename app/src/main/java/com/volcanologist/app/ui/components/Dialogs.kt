@@ -72,7 +72,7 @@ fun BleScanDialog(
                 Icon(Icons.Default.BluetoothSearching, contentDescription = null, tint = SbOrange)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (deviceState.isMockMode) "模擬器裝置連線" else "藍牙連線 Volcano Hybrid",
+                    text = if (deviceState.isMockMode) "Simulator Connection" else "Connect Volcano Hybrid (BLE)",
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -98,13 +98,13 @@ fun BleScanDialog(
                                     color = CharcoalText,
                                 )
                                 Text(
-                                    text = "已連線 · ${deviceState.deviceAddress ?: ""}",
+                                    text = "Connected · ${deviceState.deviceAddress ?: ""}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = SuccessGreen,
                                 )
                             }
                             TextButton(onClick = onDisconnect) {
-                                Text("中斷連線", color = MaterialTheme.colorScheme.error)
+                                Text("Disconnect", color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -123,7 +123,7 @@ fun BleScanDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("附近裝置", style = MaterialTheme.typography.labelLarge, color = MutedLabel)
+                    Text("Nearby Devices", style = MaterialTheme.typography.labelLarge, color = MutedLabel)
                     TextButton(onClick = onStartScan) {
                         if (deviceState.connectionStatus == ConnectionStatus.SCANNING) {
                             CircularProgressIndicator(
@@ -132,18 +132,18 @@ fun BleScanDialog(
                                 color = SbOrange,
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("掃描中…")
+                            Text("Scanning…")
                         } else {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("重新掃描")
+                            Text("Rescan")
                         }
                     }
                 }
 
                 if (scannedDevices.isEmpty()) {
                     Text(
-                        text = "尚未發現 S&B VOLCANO 裝置。\n請確認機器已通電開啟藍牙，或先使用「模擬器模式」測試。",
+                        text = "No S&B VOLCANO device found yet.\nMake sure your Volcano Hybrid is powered on (and no other phone/ESP32 is connected), or test with Simulator Mode.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedLabel,
                     )
@@ -184,13 +184,13 @@ fun BleScanDialog(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("沒有實體機器？切換模擬器模式並連線")
+                        Text("No device nearby? Switch to Simulator Mode")
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("關閉") }
+            TextButton(onClick = onDismiss) { Text("Close") }
         },
     )
 }
@@ -209,12 +209,12 @@ fun FirstBagCalibrationDialog(
         onDismissRequest = onDismiss,
         containerColor = CrispWhite,
         title = {
-            Text("第一袋手動校正：${bag.name}", fontWeight = FontWeight.Bold)
+            Text("First-Bag Calibration: ${bag.name}", fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "只累計「氣泵開啟」的實際秒數（自動排除升溫與等待）。目視袋子充滿時按下「滿袋停止」即可寫入基準。",
+                    text = "Only active air-pump seconds are counted (heating and soak waits are excluded). Tap \"STOP · BAG FULL\" as soon as your balloon is full to save the benchmark.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedLabel,
                 )
@@ -229,7 +229,7 @@ fun FirstBagCalibrationDialog(
                         modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("方式一：單溫直吹校正", fontWeight = FontWeight.SemiBold, color = CharcoalText)
+                        Text("Option 1: Single-Temperature Fill", fontWeight = FontWeight.SemiBold, color = CharcoalText)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -255,12 +255,12 @@ fun FirstBagCalibrationDialog(
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = SbOrange),
                         ) {
-                            Text("開始單溫直吹校正")
+                            Text("Start Single-Temp Calibration")
                         }
                     }
                 }
 
-                Text("方式二：跑任一 Recipe 並由手動按停收尾", style = MaterialTheme.typography.labelLarge, color = MutedLabel)
+                Text("Option 2: Run a Recipe & Stop Manually When Full", style = MaterialTheme.typography.labelLarge, color = MutedLabel)
                 recipes.take(4).forEach { recipe ->
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -281,19 +281,19 @@ fun FirstBagCalibrationDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(recipe.name, fontWeight = FontWeight.SemiBold, color = CharcoalText)
                                 Text(
-                                    text = "${recipe.tempRangeLabel} · 原始打氣 ${recipe.totalRawPumpSeconds}s",
+                                    text = "${recipe.tempRangeLabel} · Raw pump ${recipe.totalRawPumpSeconds}s",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedLabel,
                                 )
                             }
-                            Text("啟動 →", color = SbOrange, fontWeight = FontWeight.SemiBold)
+                            Text("Start →", color = SbOrange, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
 }
@@ -309,10 +309,10 @@ fun UncalibratedBagDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CrispWhite,
-        title = { Text("「$bagName」尚未校正容量") },
+        title = { Text("\"$bagName\" Is Not Calibrated") },
         text = {
             Text(
-                "尚未記錄「$bagName」的滿袋打氣基準秒數。\n建議先用「$recipeName」執行一次第一袋手動校正，或直接以 Recipe 原始秒數執行。",
+                "No full-bag pump benchmark has been saved for \"$bagName\" yet.\nRun a First-Bag Manual Calibration with \"$recipeName\", or run using the recipe's raw unscaled seconds.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -321,16 +321,16 @@ fun UncalibratedBagDialog(
                 onClick = onRunFirstBagCalibration,
                 colors = ButtonDefaults.buttonColors(containerColor = SbOrange),
             ) {
-                Text("跑第一袋手動校正")
+                Text("Calibrate First Bag")
             }
         },
         dismissButton = {
             Row {
                 TextButton(onClick = onRunRawSeconds) {
-                    Text("用原始秒數執行")
+                    Text("Use Raw Seconds")
                 }
                 TextButton(onClick = onDismiss) {
-                    Text("取消", color = MutedLabel)
+                    Text("Cancel", color = MutedLabel)
                 }
             }
         },
@@ -346,10 +346,10 @@ fun ManualStopBenchmarkDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CrispWhite,
-        title = { Text("更新袋子容量基準？") },
+        title = { Text("Update Bag Capacity Benchmark?") },
         text = {
             Text(
-                "本次累計打氣 ${RecipeExecutionEngine.formatSec(prompt.measuredPumpSec)} 秒，要更新為「${prompt.bagName}」的新基準嗎？",
+                "Pumped ${RecipeExecutionEngine.formatSec(prompt.measuredPumpSec)}s total during this run. Save this as the new full-bag benchmark for \"${prompt.bagName}\"?",
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -358,12 +358,12 @@ fun ManualStopBenchmarkDialog(
                 onClick = onConfirmUpdate,
                 colors = ButtonDefaults.buttonColors(containerColor = SbOrange),
             ) {
-                Text("更新基準")
+                Text("Update Benchmark")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("維持原基準", color = MutedLabel)
+                Text("Keep Current", color = MutedLabel)
             }
         },
     )
@@ -386,7 +386,7 @@ fun AddOrRenameBagDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("袋子名稱（例如：特大袋、短袋）") },
+                label = { Text("Bag name (e.g. XL Bag, Party Bag)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -405,7 +405,7 @@ fun AddOrRenameBagDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
 }
@@ -423,11 +423,11 @@ fun SaveFavoriteSlotDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CrispWhite,
-        title = { Text("儲存「$recipeName」") },
+        title = { Text("Save \"$recipeName\"") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "選擇要綁定的主畫面最愛槽位（最愛 1–3）：",
+                    "Choose a Dashboard quick-launch slot (Favorite 1–3):",
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedLabel,
                 )
@@ -448,9 +448,9 @@ fun SaveFavoriteSlotDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column {
-                                Text("最愛 $slot", fontWeight = FontWeight.Bold, color = CharcoalText)
+                                Text("Favorite $slot", fontWeight = FontWeight.Bold, color = CharcoalText)
                                 Text(
-                                    text = occupied?.let { "目前：${it.name}（將覆蓋槽位）" } ?: "空槽位",
+                                    text = occupied?.let { "Currently: ${it.name} (will replace)" } ?: "Empty slot",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedLabel,
                                 )
@@ -475,7 +475,7 @@ fun SaveFavoriteSlotDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("僅儲存至自訂列表（不綁定槽位）", color = CharcoalText)
+                        Text("Save to custom list only (no slot)", color = CharcoalText)
                         if (selectedSlot == null) {
                             Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SbOrange)
                         }
@@ -491,11 +491,11 @@ fun SaveFavoriteSlotDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = SbOrange),
             ) {
-                Text("確認儲存")
+                Text("Save")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
 }

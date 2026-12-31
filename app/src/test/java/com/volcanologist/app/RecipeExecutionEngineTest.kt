@@ -100,10 +100,10 @@ class RecipeExecutionEngineTest {
             engine.events.collect { events += it }
         }
 
-        val testBag = BagProfile(id = "bag_large", name = "大袋")
+        val testBag = BagProfile(id = "bag_large", name = "Large Bag")
         val recipe = Recipe(
             id = "calib_test",
-            name = "校正測試流程",
+            name = "Calibration Test Flow",
             blocks = listOf(
                 RecipeBlock(type = BlockType.TEMPERATURE, value = 185),
                 RecipeBlock(type = BlockType.WAIT, value = 4),
@@ -136,7 +136,7 @@ class RecipeExecutionEngineTest {
         assertEquals(ExecutionPhase.PUMPING, engine.state.value.phase)
         assertTrue(fakeClient.state.value.pumpOn)
 
-        // Let pump run for exactly 12.5 seconds, then user taps "滿袋停止"
+        // Let pump run for exactly 12.5 seconds, then user taps "STOP · BAG FULL"
         advanceTimeBy(12_500L)
         runCurrent()
         engine.stopBagFull()
@@ -166,7 +166,7 @@ class RecipeExecutionEngineTest {
 
         val calibratedBag = BagProfile(
             id = "bag_large",
-            name = "大袋",
+            name = "Large Bag",
             calibratedPumpSec = 10.0,
         )
         val preset = Recipe(

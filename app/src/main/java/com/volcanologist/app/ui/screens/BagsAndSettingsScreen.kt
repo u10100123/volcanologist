@@ -82,7 +82,7 @@ fun BagsAndSettingsScreen(
 ) {
     var showAddBag by remember { mutableStateOf(false) }
     var renamingBag by remember { mutableStateOf<BagProfile?>(null) }
-    val dateFormat = remember { SimpleDateFormat("MM/dd HH:mm", Locale.TAIWAN) }
+    val dateFormat = remember { SimpleDateFormat("MMM dd, HH:mm", Locale.US) }
 
     LazyColumn(
         modifier = Modifier
@@ -97,7 +97,7 @@ fun BagsAndSettingsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("袋子容量管理（Bag Profiles）", style = MaterialTheme.typography.titleMedium, color = CharcoalText)
+                Text("Bag Profiles", style = MaterialTheme.typography.titleMedium, color = CharcoalText)
                 OutlinedButton(
                     onClick = { showAddBag = true },
                     border = BorderStroke(1.dp, SbOrange),
@@ -105,7 +105,7 @@ fun BagsAndSettingsScreen(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, tint = SbOrange, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("新增袋子", color = SbOrange)
+                    Text("Add Bag", color = SbOrange)
                 }
             }
         }
@@ -136,7 +136,7 @@ fun BagsAndSettingsScreen(
                                     Spacer(Modifier.width(8.dp))
                                     Surface(color = SbOrange, shape = RoundedCornerShape(6.dp)) {
                                         Text(
-                                            "目前使用中",
+                                            "Active",
                                             color = CrispWhite,
                                             style = MaterialTheme.typography.labelSmall,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -145,10 +145,10 @@ fun BagsAndSettingsScreen(
                                 }
                             }
                             val calibStr = if (bag.calibratedPumpSec != null) {
-                                val timeStr = bag.lastCalibratedAtMillis?.let { " · 校正於 ${dateFormat.format(Date(it))}" } ?: ""
-                                "滿袋基準：${RecipeExecutionEngine.formatSec(bag.calibratedPumpSec)}s$timeStr"
+                                val timeStr = bag.lastCalibratedAtMillis?.let { " · Calibrated ${dateFormat.format(Date(it))}" } ?: ""
+                                "Full-bag benchmark: ${RecipeExecutionEngine.formatSec(bag.calibratedPumpSec)}s$timeStr"
                             } else {
-                                "尚未校正（請回主控台執行第一袋手動按停校正）"
+                                "Not calibrated yet (run First-Bag Calibration from Dashboard)"
                             }
                             Text(
                                 text = calibStr,
@@ -158,11 +158,11 @@ fun BagsAndSettingsScreen(
 
                         Row {
                             IconButton(onClick = { renamingBag = bag }) {
-                                Icon(Icons.Default.Edit, contentDescription = "重新命名", tint = MutedLabel)
+                                Icon(Icons.Default.Edit, contentDescription = "Rename", tint = MutedLabel)
                             }
                             if (persistedState.bags.size > 1) {
                                 IconButton(onClick = { onDeleteBag(bag.id) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "刪除", tint = DangerRed)
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed)
                                 }
                             }
                         }
@@ -174,7 +174,7 @@ fun BagsAndSettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text("容量係數微調（因應填料鬆緊）", style = MaterialTheme.typography.bodySmall, color = MutedLabel)
+                            Text("Capacity Factor (pack density fine-tuning)", style = MaterialTheme.typography.bodySmall, color = MutedLabel)
                             val effectiveLabel = bag.effectiveTargetPumpSec?.let {
                                 " → ${RecipeExecutionEngine.formatSec(it)}s"
                             } ?: ""
@@ -201,7 +201,7 @@ fun BagsAndSettingsScreen(
                     ) {
                         if (!isSelected) {
                             TextButton(onClick = { onSelectBag(bag.id) }) {
-                                Text("切換為目前袋子", color = SbOrange)
+                                Text("Select This Bag", color = SbOrange)
                             }
                         } else {
                             Spacer(Modifier.width(1.dp))
@@ -210,7 +210,7 @@ fun BagsAndSettingsScreen(
                             TextButton(onClick = { onResetBagCalibration(bag.id) }) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp), tint = MutedLabel)
                                 Spacer(Modifier.width(4.dp))
-                                Text("清除校正基準", color = MutedLabel)
+                                Text("Reset Benchmark", color = MutedLabel)
                             }
                         }
                     }
@@ -221,7 +221,7 @@ fun BagsAndSettingsScreen(
         // Settings Card
         item {
             Spacer(Modifier.height(4.dp))
-            Text("藍牙與系統設定", style = MaterialTheme.typography.titleMedium, color = CharcoalText)
+            Text("Bluetooth & System Settings", style = MaterialTheme.typography.titleMedium, color = CharcoalText)
             Spacer(Modifier.height(8.dp))
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -231,8 +231,8 @@ fun BagsAndSettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SettingSwitchRow(
-                        title = "模擬器模式（Mock BLE）",
-                        subtitle = "無實體 Volcano Hybrid 時啟用，完整測試升溫、第一袋校正與等比例縮放",
+                        title = "Simulator Mode (Mock BLE)",
+                        subtitle = "Test heating, first-bag calibration, and proportional scaling without physical hardware",
                         checked = persistedState.settings.useMockMode,
                         onCheckedChange = onSetMockMode,
                     )
@@ -243,15 +243,15 @@ fun BagsAndSettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             border = BorderStroke(1.dp, DangerRed),
                         ) {
-                            Text("測試「藍牙意外斷線與自動重連」警示", color = DangerRed)
+                            Text("Test BLE Disconnect & Auto-Reconnect Alert", color = DangerRed)
                         }
                     }
 
                     HorizontalDivider(color = HairlineBorder)
 
                     SettingSwitchRow(
-                        title = "執行中保持螢幕常亮",
-                        subtitle = "防止操作或目視滿袋時螢幕自動休眠",
+                        title = "Keep Screen On While Running",
+                        subtitle = "Prevents screen sleep during active heating or bag inflation",
                         checked = persistedState.settings.keepScreenOn,
                         onCheckedChange = onSetKeepScreenOn,
                     )
@@ -259,8 +259,8 @@ fun BagsAndSettingsScreen(
                     HorizontalDivider(color = HairlineBorder)
 
                     SettingSwitchRow(
-                        title = "滿袋完成後自動關閉加熱器",
-                        subtitle = "預設維持加熱器溫度以利連續充下一袋；開啟則完成後自動關加熱",
+                        title = "Turn Off Heater After Bag Finishes",
+                        subtitle = "Default keeps heater warm for back-to-back bags; enable to auto-turn off heater",
                         checked = persistedState.settings.turnOffHeaterAfterFinish,
                         onCheckedChange = onSetTurnOffHeaterAfterFinish,
                     )
@@ -273,12 +273,12 @@ fun BagsAndSettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("藍牙裝置資訊", fontWeight = FontWeight.SemiBold, color = CharcoalText)
+                            Text("Bluetooth Device", fontWeight = FontWeight.SemiBold, color = CharcoalText)
                             Text(
                                 text = if (deviceState.isConnected) {
                                     "${deviceState.deviceName} · FW ${deviceState.firmwareVersion ?: "--"}"
                                 } else {
-                                    "目前未連線"
+                                    "Not connected"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedLabel,
@@ -288,14 +288,14 @@ fun BagsAndSettingsScreen(
                             onClick = onOpenBleDialog,
                             colors = ButtonDefaults.buttonColors(containerColor = SbOrange),
                         ) {
-                            Text("掃描連線")
+                            Text("Scan & Connect")
                         }
                     }
                 }
             }
         }
 
-        // Samsung Galaxy A17 One UI background protection tip
+        // Mainstream Android OEM background BLE protection tip
         item {
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -305,12 +305,12 @@ fun BagsAndSettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Samsung Galaxy A17 / One UI 背景防斷線建議",
+                        "Background BLE Protection Tip (Samsung / Pixel / Xiaomi / OnePlus)",
                         style = MaterialTheme.typography.titleSmall,
                         color = CharcoalText,
                     )
                     Text(
-                        "請至手機「設定 → 應用程式 → Volcano 控溫儀 → 電池」選擇「不受限制」，即可避免鎖屏時 One UI 省電機制中斷藍牙與打氣計時。",
+                        "Go to Settings → Apps → Volcanologist → Battery and select \"Unrestricted\" (or \"No restrictions\" on HyperOS/OxygenOS) so battery saver never interrupts BLE or pump timers while your screen is locked.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedLabel,
                     )
@@ -323,9 +323,9 @@ fun BagsAndSettingsScreen(
 
     if (showAddBag) {
         AddOrRenameBagDialog(
-            title = "新增袋子尺寸",
+            title = "Add Bag Size",
             initialName = "",
-            confirmLabel = "新增",
+            confirmLabel = "Add",
             onConfirm = onAddBag,
             onDismiss = { showAddBag = false },
         )
@@ -333,9 +333,9 @@ fun BagsAndSettingsScreen(
 
     renamingBag?.let { bag ->
         AddOrRenameBagDialog(
-            title = "重新命名袋子",
+            title = "Rename Bag",
             initialName = bag.name,
-            confirmLabel = "儲存",
+            confirmLabel = "Save",
             onConfirm = { newName -> onRenameBag(bag.id, newName) },
             onDismiss = { renamingBag = null },
         )

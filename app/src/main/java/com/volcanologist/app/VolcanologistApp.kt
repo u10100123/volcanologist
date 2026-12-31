@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VolcanoRuntime(context: Context) {
@@ -51,7 +52,7 @@ class VolcanoRuntime(context: Context) {
 
     init {
         // Persist first-bag calibration at the Application/Runtime level so it is never lost
-        // even when "滿袋停止" is tapped from the foreground notification while Activity is backgrounded.
+        // even when "STOP (BAG FULL)" is tapped from the foreground notification while Activity is backgrounded.
         appScope.launch {
             executionEngine.events.collect { event ->
                 if (event is ExecutionEvent.CalibrationRecorded) {
@@ -86,6 +87,7 @@ class VolcanologistApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Locale.setDefault(Locale.ENGLISH)
         runtime = VolcanoRuntime(this)
     }
 }
